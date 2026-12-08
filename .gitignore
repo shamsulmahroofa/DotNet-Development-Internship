@@ -20,3 +20,6 @@
 # Operating system
 Thumbs.db
 .DS_Store
+
+# Application logs
+**/Logs/
