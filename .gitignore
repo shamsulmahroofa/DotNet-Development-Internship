@@ -1,0 +1,22 @@
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Build output
+**/bin/
+**/obj/
+
+# NuGet
+*.nupkg
+.nuget/packages/
+
+# Logs
+*.log
+
+# Operating system
+Thumbs.db
+.DS_Store
