@@ -23,3 +23,20 @@ Thumbs.db
 
 # Application logs
 **/Logs/
+
+# .NET build outputs
+**/obj/
+
+# Database files
+*.db
+*.db-shm
+*.db-wal
+
+# Development configuration
+**/appsettings.Development.json
+**/secrets.json
+
+# Environment secrets
+.env
+.env.*
+!.env.example

@@ -1,0 +1,6 @@
+@AuthenticationAuthorizationApi_HostAddress = http://localhost:5226
+
+GET {{AuthenticationAuthorizationApi_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
