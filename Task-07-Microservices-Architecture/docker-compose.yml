@@ -1,0 +1,90 @@
+
+services:
+  rabbitmq:
+    image: rabbitmq:4-management
+    container_name: task07-rabbitmq
+    hostname: rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: task07user
+      RABBITMQ_DEFAULT_PASS: Task07Rabbit2026!
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  productservice:
+    build:
+      context: ./ProductService
+      dockerfile: Dockerfile
+    container_name: task07-productservice
+    ports:
+      - "5101:8080"
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__ProductDatabase: "Data Source=/data/products.db"
+    volumes:
+      - ./ProductService/products.db:/data/products.db
+    restart: unless-stopped
+
+  orderservice:
+    build:
+      context: ./OrderService
+      dockerfile: Dockerfile
+    container_name: task07-orderservice
+    ports:
+      - "5102:8080"
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__OrderDatabase: "Data Source=/data/orders.db"
+      Services__ProductService: "http://productservice:8080/"
+      RabbitMQ__Host: rabbitmq
+      RabbitMQ__Port: 5672
+      RabbitMQ__Username: task07user
+      RabbitMQ__Password: Task07Rabbit2026!
+    volumes:
+      - ./OrderService/orders.db:/data/orders.db
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      productservice:
+        condition: service_started
+    restart: unless-stopped
+
+  notificationservice:
+    build:
+      context: ./NotificationService
+      dockerfile: Dockerfile
+    container_name: task07-notificationservice
+    environment:
+      RabbitMQ__Host: rabbitmq
+      RabbitMQ__Port: 5672
+      RabbitMQ__Username: task07user
+      RabbitMQ__Password: Task07Rabbit2026!
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+
+  apigateway:
+    build:
+      context: ./ApiGateway
+      dockerfile: Dockerfile
+    container_name: task07-apigateway
+    ports:
+      - "5100:8080"
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+    depends_on:
+      - productservice
+      - orderservice
+    restart: unless-stopped
+
+volumes:
+  rabbitmq_data:
