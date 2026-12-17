@@ -1,0 +1,6 @@
+@Task09AzureCloudIntegration_HostAddress = http://localhost:5237
+
+GET {{Task09AzureCloudIntegration_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

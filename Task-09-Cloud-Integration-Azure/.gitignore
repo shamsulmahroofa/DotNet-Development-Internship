@@ -1,0 +1,5 @@
+bin/
+obj/
+publish/
+downloaded-file.txt
+test-upload.txt

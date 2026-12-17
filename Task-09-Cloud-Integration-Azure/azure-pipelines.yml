@@ -1,0 +1,48 @@
+﻿trigger:
+  branches:
+    include:
+      - main
+
+pool:
+  vmImage: windows-latest
+
+variables:
+  buildConfiguration: Release
+
+steps:
+  - task: UseDotNet@2
+    displayName: Install .NET 9 SDK
+    inputs:
+      packageType: sdk
+      version: 9.x
+
+  - script: dotnet restore Task09AzureCloudIntegration.csproj
+    displayName: Restore Web API
+    workingDirectory: $(Build.SourcesDirectory)/Task-09-Cloud-Integration-Azure
+
+  - script: dotnet restore Task09AzureFunction/Task09AzureFunction.csproj
+    displayName: Restore Azure Function
+    workingDirectory: $(Build.SourcesDirectory)/Task-09-Cloud-Integration-Azure
+
+  - script: dotnet build Task09AzureCloudIntegration.csproj --configuration $(buildConfiguration) --no-restore
+    displayName: Build Web API
+    workingDirectory: $(Build.SourcesDirectory)/Task-09-Cloud-Integration-Azure
+
+  - script: dotnet build Task09AzureFunction/Task09AzureFunction.csproj --configuration $(buildConfiguration) --no-restore
+    displayName: Build Azure Function
+    workingDirectory: $(Build.SourcesDirectory)/Task-09-Cloud-Integration-Azure
+
+  - script: dotnet publish Task09AzureCloudIntegration.csproj --configuration $(buildConfiguration) --no-build --output "$(Build.ArtifactStagingDirectory)/WebAPI"
+    displayName: Publish Web API
+    workingDirectory: $(Build.SourcesDirectory)/Task-09-Cloud-Integration-Azure
+
+  - script: dotnet publish Task09AzureFunction/Task09AzureFunction.csproj --configuration $(buildConfiguration) --no-build --output "$(Build.ArtifactStagingDirectory)/AzureFunction"
+    displayName: Publish Azure Function
+    workingDirectory: $(Build.SourcesDirectory)/Task-09-Cloud-Integration-Azure
+
+  - task: PublishBuildArtifacts@1
+    displayName: Publish Build Artifacts
+    inputs:
+      PathtoPublish: $(Build.ArtifactStagingDirectory)
+      ArtifactName: Task09-Drop
+      publishLocation: Container
